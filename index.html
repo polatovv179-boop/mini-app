@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Diamond Wheel</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+  font-family: 'Segoe UI', sans-serif;
+  overflow:hidden;
+  color:white;
+}
+
+.glass{
+  width:350px;
+  padding:25px;
+  border-radius:25px;
+  backdrop-filter: blur(20px);
+  background: rgba(255,255,255,0.08);
+  box-shadow:0 8px 32px rgba(0,0,0,0.4);
+  text-align:center;
+  position:relative;
+}
+
+#balance{
+  position:absolute;
+  top:-50px;
+  right:0;
+  font-weight:bold;
+  font-size:18px;
+  background: rgba(255,255,255,0.1);
+  padding:10px 18px;
+  border-radius:20px;
+}
+
+h1{
+  font-size:24px;
+  letter-spacing:2px;
+  background: linear-gradient(45deg,#00f5ff,#00ff9d);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+}
+
+#wheel{
+  width:200px;
+  height:200px;
+  margin:20px auto;
+  border-radius:50%;
+  background: conic-gradient(
+    #00f5ff 0deg 60deg,
+    #ff00c8 60deg 120deg,
+    #00ff9d 120deg 180deg,
+    #ffae00 180deg 240deg,
+    #8e2de2 240deg 300deg,
+    #ff416c 300deg 360deg
+  );
+  transition: transform 4s cubic-bezier(.17,.67,.83,.67);
+  box-shadow:0 0 30px rgba(0,255,255,0.5);
+}
+
+button{
+  margin-top:20px;
+  padding:12px 25px;
+  border:none;
+  border-radius:30px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+  background: linear-gradient(45deg,#00f5ff,#00ff9d);
+  color:black;
+}
+
+#result{
+  margin-top:15px;
+  font-size:16px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="glass">
+  <div id="balance">Balans: 0💎</div>
+  <h1>Diamond Wheel</h1>
+  <div id="wheel"></div>
+  <button onclick="spin()">SPIN</button>
+  <div id="result"></div>
+</div>
+
+<audio id="spinSound" src="https://assets.mixkit.co/sfx/preview/mixkit-slot-machine-wheel-1931.mp3"></audio>
+<audio id="winSound" src="https://assets.mixkit.co/sfx/preview/mixkit-winning-chimes-2015.mp3"></audio>
+
+<script>
+const tg = window.Telegram.WebApp;
+tg.expand();
+
+const userId = tg.initDataUnsafe.user?.id;
+
+let balance = 0;
+const rewards = [5,10,20,50,100,0];
+
+// SERVERDAN BALANS OLISH
+async function loadBalance(){
+  const res = await fetch("https://YOUR_SERVER_URL/get_balance?id="+userId);
+  const data = await res.json();
+  balance = data.balance;
+  document.getElementById("balance").innerText = Balans: ${balance}💎;
+}
+loadBalance();
+
+async function spin(){
+  document.getElementById("spinSound").play();
+
+  const wheel = document.getElementById("wheel");
+  const randomIndex = Math.floor(Math.random()*rewards.length);
+  const reward = rewards[randomIndex];
+
+  const rotation = 360*5 + (randomIndex * 60);
+  wheel.style.transform = rotate(${rotation}deg);
+
+  setTimeout(async ()=>{
+    if(reward>0){
+      document.getElementById("winSound").play();
+    }
+
+    // SERVERGA QO‘SHISH
+    const res = await fetch(https://YOUR_SERVER_URL/add_balance?id=${userId}&amount=${reward});
+    const data = await res.json();
+
+    balance = data.balance;
+    document.getElementById("balance").innerText = Balans: ${balance}💎;
+    document.getElementById("result").innerText =
+      reward>0 ? +${reward}💎 yutding! : "Omad kelmadi 😅";
+
+  },4000);
+}
+</script>
+
+</body>
+</html>
